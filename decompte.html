@@ -7,14 +7,14 @@ button{font-size:17px;font-weight:700;padding:12px 18px;border-radius:12px;borde
 .gros{font-size:40px;font-weight:800}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}.sous{opacity:.75;font-size:14px}</style></head>
 <body><h1>FormaLigne — décompte des visites <span class="sous">/ visit count</span></h1>
 <p class="sous">Statistiques anonymes : un numéro d'appareil tiré au hasard et la date des ouvertures. Aucun nom, courriel, téléphone ni localisation.</p>
-<div class="boite" id="porte"><label for="mdp"><b>Mot de passe / Password</b></label><input type="password" id="mdp" autocomplete="current-password" placeholder="Touche ici et tape ton mot de passe" autofocus><button type="button" id="voir">Voir le décompte</button><div id="msg" class="sous"></div></div>
+<form class="boite" id="porte" action="#" method="post" autocomplete="on"><input type="text" name="username" autocomplete="username" value="FormaLigne-decompte" readonly aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label for="mdp"><b>Mot de passe / Password</b></label><input type="password" id="mdp" name="password" autocomplete="current-password" placeholder="Touche ici et tape ton mot de passe" autofocus><button type="submit" id="voir">Voir le décompte</button><div id="msg" class="sous"></div></form>
 <div id="res"></div>
 <script>
 var URL_SB="https://twgupxzsefabuqkmohhs.supabase.co/rest/v1/rpc/formaligne_decompte",CLE_PUB="sb_publishable_fqHvfCB-8Wmtk5rV2jiFRw_GIrD3jap";
 function d(t){if(!t)return"";var x=new Date(t),p=function(n){return(n<10?"0":"")+n};return x.getFullYear()+"-"+p(x.getMonth()+1)+"-"+p(x.getDate())+" "+p(x.getHours())+":"+p(x.getMinutes())}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-document.getElementById("mdp").onkeydown=function(e){if(e.key==="Enter")document.getElementById("voir").click()};
-document.getElementById("voir").onclick=async function(){var m=document.getElementById("msg");m.textContent="Lecture…";
+document.getElementById("porte").onsubmit=function(e){e.preventDefault();voir()};
+async function voir(){var m=document.getElementById("msg");m.textContent="Lecture…";
  try{var r=await fetch(URL_SB,{method:"POST",headers:{"apikey":CLE_PUB,"Content-Type":"application/json"},body:JSON.stringify({mdp:document.getElementById("mdp").value})});var j=await r.json();
   if(!j||!j.ok){m.textContent="Mot de passe refusé (ou pas encore choisi).";return}m.textContent="";
   var h='<div class="boite"><div class="gros">'+j.appareils+'</div>appareil(s) différent(s) <span class="sous">/ different devices</span></div><div class="boite"><div class="gros">'+j.visites+'</div>ouverture(s) en tout <span class="sous">/ total opens</span></div>';
