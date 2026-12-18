@@ -5,9 +5,9 @@
 .boite{border:1.5px solid #222;border-radius:12px;padding:14px;margin:12px 0}input{font-size:20px;padding:14px;border:3px solid #111;border-radius:10px;width:100%;box-sizing:border-box;background:#fff;color:#111;-webkit-text-fill-color:#111;color-scheme:light;margin-top:10px;min-height:54px}input:focus{outline:3px solid #ffd60a;background:#fff}label{display:block;cursor:pointer}
 button{font-size:17px;font-weight:700;padding:12px 18px;border-radius:12px;border:2px solid #e0a000;background:#ffd60a;margin-top:10px;cursor:pointer}
 .gros{font-size:40px;font-weight:800}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}.sous{opacity:.75;font-size:14px}</style></head>
-<body><h1>FormaLigne — décompte des visites <span class="sous">/ visit count</span></h1>
+<body><h1>FormaLigne — décompte des visites</h1>
 <p class="sous">Un numéro d'appareil tiré au hasard, la date des ouvertures, le prénom (facultatif) et le vote 👍/👎. Aucun nom de famille, courriel, téléphone ni localisation.</p>
-<form class="boite" id="porte" action="#" method="post" autocomplete="on"><label for="usr"><b>Utilisateur / User</b></label><input type="text" id="usr" name="username" autocomplete="username" value="FormaLigne-decompte" autocapitalize="off" spellcheck="false" style="margin-bottom:12px"><label for="mdp"><b>Mot de passe / Password</b></label><input type="password" id="mdp" name="password" autocomplete="current-password" placeholder="Touche ici et tape ton mot de passe" autofocus><button type="submit" id="voir">Voir le décompte</button><div id="msg" class="sous"></div></form>
+<form class="boite" id="porte" action="#" method="post" autocomplete="on"><label for="usr"><b>Utilisateur</b></label><input type="text" id="usr" name="username" autocomplete="username" value="FormaLigne-decompte" autocapitalize="off" spellcheck="false" style="margin-bottom:12px"><label for="mdp"><b>Mot de passe</b></label><input type="password" id="mdp" name="password" autocomplete="current-password" placeholder="Touche ici et tape ton mot de passe" autofocus><button type="submit" id="voir">Voir le décompte</button><div id="msg" class="sous"></div></form>
 <div id="res"></div>
 <script>
 var URL_SB="https://twgupxzsefabuqkmohhs.supabase.co/rest/v1/rpc/formaligne_decompte",CLE_PUB="sb_publishable_fqHvfCB-8Wmtk5rV2jiFRw_GIrD3jap";
@@ -15,7 +15,7 @@ function d(t){if(!t)return"";var x=new Date(t),p=function(n){return(n<10?"0":"")
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 document.getElementById("porte").onsubmit=function(e){e.preventDefault();voir()};
 var MDP="";
-async function bannir(app,oui){if(oui&&!confirm("Bloquer cet appareil ? / Block this device?"))return;
+async function bannir(app,oui){if(oui&&!confirm("Bloquer cet appareil ?"))return;
  try{var r=await fetch(URL_SB.replace("formaligne_decompte","formaligne_bannir"),{method:"POST",headers:{"apikey":CLE_PUB,"Content-Type":"application/json"},body:JSON.stringify({mdp:MDP,app:app,oui:oui})});var j=await r.json();if(j&&j.ok)voir();else alert("Refusé.")}catch(e){alert("Pas de connexion à Supabase.")}}
 document.getElementById("res").onclick=function(e){var b=e.target.closest("[data-app]");if(b)bannir(b.dataset.app,b.dataset.oui==="1")};
 async function voir(){var m=document.getElementById("msg");m.textContent="Lecture…";if(!MDP)MDP=document.getElementById("mdp").value;
@@ -23,7 +23,7 @@ async function voir(){var m=document.getElementById("msg");m.textContent="Lectur
   if(!j||!j.ok){MDP="";m.textContent="Mot de passe refusé (ou pas encore choisi).";return}m.textContent="";
   // Safari propose d'enregistrer le mot de passe quand le formulaire réussi disparaît et que l'adresse change
   document.getElementById("porte").style.display="none";try{history.pushState({},"","decompte.html#ok")}catch(e){}
-  var h='<div class="boite"><div class="gros">'+j.appareils+'</div>appareil(s) différent(s) <span class="sous">/ different devices</span></div><div class="boite"><div class="gros">'+j.visites+'</div>ouverture(s) en tout <span class="sous">/ total opens</span></div><div class="boite"><span class="gros">👍 '+(j.pouces_haut||0)+'</span> &nbsp; <span class="gros">👎 '+(j.pouces_bas||0)+'</span></div>';
+  var h='<div class="boite"><div class="gros">'+j.appareils+'</div>appareil(s) différent(s)</div><div class="boite"><div class="gros">'+j.visites+'</div>ouverture(s) en tout</div><div class="boite"><span class="gros">👍 '+(j.pouces_haut||0)+'</span> &nbsp; <span class="gros">👎 '+(j.pouces_bas||0)+'</span></div>';
   h+='<h2>Par appareil</h2><table><tr><th>Prénom</th><th>Appareil</th><th>Visites</th><th>Première</th><th>Dernière</th><th>Vote</th><th></th></tr>'+j.par_appareil.map(function(a){var ap=String(a.appareil);return"<tr"+(a.banni?' style="opacity:.55"':"")+"><td><b>"+esc(a.prenom||"—")+"</b></td><td>"+esc(ap.slice(0,6))+"…</td><td>"+a.visites+"</td><td>"+d(a.premiere)+"</td><td>"+d(a.derniere)+"</td><td>"+(a.vote==1?"👍":a.vote==-1?"👎":"")+'</td><td><button type="button" style="font-size:14px;padding:6px 10px;margin:0;'+(a.banni?"":"background:#c62828;color:#fff;border-color:#8e0000")+'" data-app="'+esc(ap)+'" data-oui="'+(a.banni?"0":"1")+'">'+(a.banni?"Débloquer":"Bannir")+"</button></td></tr>"}).join("")+"</table>";
   h+='<h2>Par jour</h2><table><tr><th>Jour</th><th>Ouvertures</th><th>Appareils</th></tr>'+j.par_jour.map(function(a){return"<tr><td>"+esc(a.jour)+"</td><td>"+a.visites+"</td><td>"+a.appareils+"</td></tr>"}).join("")+"</table>";
   document.getElementById("res").innerHTML=h}catch(e){m.textContent="Pas de connexion à Supabase."}};
